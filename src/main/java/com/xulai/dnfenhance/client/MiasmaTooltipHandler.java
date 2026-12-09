@@ -28,6 +28,6 @@ public final class MiasmaTooltipHandler {
         event.getToolTip().add(Component.translatable("dnfenhance.miasma.header", level)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         event.getToolTip().add(Component.translatable("dnfenhance.miasma.damage", damage)
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }
