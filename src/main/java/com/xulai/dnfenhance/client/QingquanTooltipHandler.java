@@ -28,8 +28,8 @@ public final class QingquanTooltipHandler {
         event.getToolTip().add(Component.translatable("dnfenhance.qingquan.header", level)
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         event.getToolTip().add(Component.translatable("dnfenhance.qingquan.damage", damage)
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         event.getToolTip().add(Component.translatable("dnfenhance.qingquan.speed", speed, speed)
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }
