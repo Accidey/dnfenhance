@@ -78,6 +78,16 @@ public final class EnhanceConfig {
     public static final ForgeConfigSpec.IntValue DECOMPOSE_WORK_TICKS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DECOMPOSE_OUTPUTS;
 
+    public static final ForgeConfigSpec.BooleanValue QINGQUAN_ENABLED;
+    public static final ForgeConfigSpec.IntValue QINGQUAN_MAX_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue QINGQUAN_DAMAGE_CURVE_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue QINGQUAN_SPEED_PER_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue QINGQUAN_SPEED_CAP;
+
+    public static final ForgeConfigSpec.BooleanValue MIASMA_ENABLED;
+    public static final ForgeConfigSpec.IntValue MIASMA_MAX_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue MIASMA_DAMAGE_PER_LEVEL;
+
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
@@ -675,6 +685,110 @@ public final class EnhanceConfig {
                                 "dnfenhance:advanced_furnace_carbon*7",
                                 "dnfenhance:advanced_furnace_carbon*10"),
                         o -> o instanceof String);
+
+        builder.comment(" ",
+                "############################################################",
+                "#  清泉流响 / Qingquan Flow",
+                "#",
+                "#  原版木剑强化后接管攻击伤害成长，并追加攻击速度与移动速度。",
+                "#",
+                "#  Enhanced vanilla wooden swords take over attack damage growth",
+                "#  and gain attack/movement speed.",
+                "############################################################");
+
+        QINGQUAN_ENABLED = builder
+                .comment("木剑清泉流响开关",
+                        "Wooden sword Qingquan Flow toggle",
+                        "开启后被强化过的木剑获得清泉流响。",
+                        "When enabled, enhanced wooden swords gain Qingquan Flow.",
+                        "Default: true / 默认：true")
+                .define("qingquanEnabled", true);
+
+        builder.comment(" ");
+
+        QINGQUAN_MAX_LEVEL = builder
+                .comment("清泉流响生效的强化等级上限。",
+                        "Maximum enhancement level for Qingquan Flow.",
+                        "超过该等级的强化不再增加清泉流响属性。",
+                        "Enhancement levels above this cap grant no additional Qingquan attributes.",
+                        "Default: 15 / 默认：15",
+                        "Range: 1 ~ 99")
+                .defineInRange("qingquanMaxLevel", 15, 1, 99);
+
+        builder.comment(" ");
+
+        QINGQUAN_DAMAGE_CURVE_MULTIPLIER = builder
+                .comment("攻击伤害成长曲线倍率。",
+                        "Attack damage growth curve multiplier.",
+                        "在 DNF 强化器原有成长曲线上再乘该倍率，2.0 表示成长曲线翻倍。",
+                        "Multiplies the DNF enhancer growth curve; 2.0 doubles it.",
+                        "Default: 2.0 / 默认：2.0",
+                        "Range: 0.0 ~ 100.0")
+                .defineInRange("qingquanDamageCurveMultiplier", 2.0D, 0.0D, 100.0D);
+
+        builder.comment(" ");
+
+        QINGQUAN_SPEED_PER_LEVEL = builder
+                .comment("攻击速度与移动速度每级加成。",
+                        "Attack speed and movement speed bonus per level.",
+                        "每一级强化增加的攻速与移速比例，0.05 表示每级 5%。",
+                        "Fractional attack and movement speed gained per enhancement level; 0.05 means 5%.",
+                        "Default: 0.05 / 默认：0.05",
+                        "Range: 0.0 ~ 1.0")
+                .defineInRange("qingquanSpeedPerLevel", 0.05D, 0.0D, 1.0D);
+
+        builder.comment(" ");
+
+        QINGQUAN_SPEED_CAP = builder
+                .comment("攻击速度与移动速度加成上限。",
+                        "Attack speed and movement speed bonus cap.",
+                        "攻速与移速加成累计不超过该比例，1.0 表示上限 100%。",
+                        "Total attack and movement speed bonus is capped at this fraction; 1.0 means 100%.",
+                        "Default: 1.0 / 默认：1.0",
+                        "Range: 0.0 ~ 10.0")
+                .defineInRange("qingquanSpeedCap", 1.0D, 0.0D, 10.0D);
+
+        builder.comment(" ",
+                "############################################################",
+                "#  氤氲之息 / Miasma Breath",
+                "#",
+                "#  原版木斧强化后在普通强化加成之上，再按等级追加攻击伤害。",
+                "#  追加部分是独立的词条加成，不会取代普通强化带来的成长。",
+                "#",
+                "#  Enhanced vanilla wooden axes gain extra attack damage per level",
+                "#  on top of the normal enhancement bonus; the affix never replaces",
+                "#  the growth granted by normal enhancement.",
+                "############################################################");
+
+        MIASMA_ENABLED = builder
+                .comment("木斧氤氲之息开关",
+                        "Wooden axe Miasma Breath toggle",
+                        "开启后被强化过的木斧获得氤氲之息词条。",
+                        "When enabled, enhanced wooden axes gain the Miasma Breath affix.",
+                        "Default: true / 默认：true")
+                .define("miasmaEnabled", true);
+
+        builder.comment(" ");
+
+        MIASMA_MAX_LEVEL = builder
+                .comment("氤氲之息生效的强化等级上限",
+                        "Maximum enhancement level for Miasma Breath",
+                        "超过该等级的强化不再增加氤氲之息加成。",
+                        "Enhancement levels above this cap grant no additional Miasma Breath bonus.",
+                        "Default: 15 / 默认：15",
+                        "Range: 1 ~ 99")
+                .defineInRange("miasmaMaxLevel", 15, 1, 99);
+
+        builder.comment(" ");
+
+        MIASMA_DAMAGE_PER_LEVEL = builder
+                .comment("木斧氤氲之息每级伤害加成",
+                        "Wooden axe Miasma Breath damage bonus per level",
+                        "木斧每级强化追加的攻击伤害比例，按木斧原始攻击伤害计算，0.05 表示每级 5%。",
+                        "Extra attack damage per enhancement level, based on the axe's own attack damage; 0.05 means 5% per level.",
+                        "Default: 0.05 / 默认：0.05",
+                        "Range: 0.0 ~ 1.0")
+                .defineInRange("miasmaDamagePerLevel", 0.05D, 0.0D, 1.0D);
 
         SPEC = builder.build();
     }

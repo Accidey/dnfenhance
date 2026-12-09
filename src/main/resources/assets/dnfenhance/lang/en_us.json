@@ -156,5 +156,10 @@
   "dnfenhance.command.itemFilter.mode.blacklist": "Current mode: blacklist (matched items are banned)",
   "dnfenhance.command.itemFilter.mode.whitelist": "Current mode: whitelist (only matched items allowed)",
   "dnfenhance.command.itemFilter.mode.conflict": "Both lists are non-empty, the item filter is disabled",
-  "dnfenhance.command.itemFilter.mode.none": "No item filter configured"
+  "dnfenhance.command.itemFilter.mode.none": "No item filter configured",
+  "dnfenhance.qingquan.header": "Qingquan Flow +%1$s",
+  "dnfenhance.qingquan.damage": "Attack damage growth curve +%1$s%%",
+  "dnfenhance.qingquan.speed": "Attack speed +%1$s%%, movement speed +%2$s%%",
+  "dnfenhance.miasma.header": "Miasma Breath +%1$s",
+  "dnfenhance.miasma.damage": "Bonus attack damage +%1$s%%"
 }
