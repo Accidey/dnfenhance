@@ -45,9 +45,19 @@ public final class EnhanceEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onItemAttributes(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
+        if (QingquanHelper.isActive(stack)) {
+            QingquanHelper.applyAttributes(event);
+            return;
+        }
+
         int level = EnhanceLogic.getLevel(stack);
         if (level <= 0) return;
 
+        scaleItemAttributes(event, level);
+        MiasmaHelper.applyAttributes(event);
+    }
+
+    private static void scaleItemAttributes(ItemAttributeModifierEvent event, int level) {
         double percent = EnhanceLogic.bonusForLevel(level);
         if (percent <= 0) return;
 
@@ -273,6 +283,7 @@ public final class EnhanceEvents {
         KaiLiPigHelper.tickMasters(event.getServer());
         if (++nameRepairTimer < 20) return;
         nameRepairTimer = 0;
+        KaiLiPigHelper.tickLeash(event.getServer());
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             repairInventory(player);
         }
