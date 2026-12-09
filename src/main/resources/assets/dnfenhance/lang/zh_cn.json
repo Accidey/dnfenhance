@@ -156,5 +156,10 @@
   "dnfenhance.command.itemFilter.mode.blacklist": "当前模式：黑名单（命中即禁止）",
   "dnfenhance.command.itemFilter.mode.whitelist": "当前模式：白名单（仅命中放行）",
   "dnfenhance.command.itemFilter.mode.conflict": "黑名单与白名单同时非空，物品过滤已停用",
-  "dnfenhance.command.itemFilter.mode.none": "未配置物品过滤"
+  "dnfenhance.command.itemFilter.mode.none": "未配置物品过滤",
+  "dnfenhance.qingquan.header": "清泉流响·+%1$s",
+  "dnfenhance.qingquan.damage": "攻击伤害成长曲线 +%1$s%%",
+  "dnfenhance.qingquan.speed": "攻击速度 +%1$s%%，移动速度 +%2$s%%",
+  "dnfenhance.miasma.header": "氤氲之息·+%1$s",
+  "dnfenhance.miasma.damage": "附加攻击伤害 +%1$s%%"
 }
