@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -227,6 +228,17 @@ public final class EnhanceLogic {
         if (bonuses == null || bonuses.isEmpty()) return 0.0;
         Double value = bonuses.get(Math.min(level, bonuses.size()) - 1);
         return value == null || value.isNaN() ? 0.0 : Math.max(0.0, value);
+    }
+
+    public static double baseAttackDamage(List<ItemAttributeModifiers.Entry> entries) {
+        double base = 0.0;
+        for (ItemAttributeModifiers.Entry entry : entries) {
+            if (!entry.attribute().equals(Attributes.ATTACK_DAMAGE)) continue;
+            if (!entry.modifier().id().equals(Item.BASE_ATTACK_DAMAGE_ID)) continue;
+            double amount = entry.modifier().amount();
+            if (amount > base) base = amount;
+        }
+        return base;
     }
 
     public static boolean isAdvancedCarbon(ItemStack stack) {
