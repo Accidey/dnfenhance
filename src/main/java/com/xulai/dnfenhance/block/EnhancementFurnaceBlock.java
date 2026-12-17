@@ -12,7 +12,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -26,10 +28,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class EnhancementFurnaceBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<EnhancementFurnaceBlock> CODEC = simpleCodec(EnhancementFurnaceBlock::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    public static final VoxelShape SHAPE = Block.box(-16.0, 0.0, -16.0, 16.0, 48.0, 16.0);
 
     public EnhancementFurnaceBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -51,6 +57,47 @@ public class EnhancementFurnaceBlock extends HorizontalDirectionalBlock implemen
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, LIT);
+    }
+
+    @Override
+    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+        super.onPlace(state, level, pos, oldState, movedByPiston);
+        if (level.isClientSide()) {
+            return;
+        }
+        for (int dx = -1; dx <= 0; dx++) {
+            for (int dz = -1; dz <= 0; dz++) {
+                if (dx == 0 && dz == 0) {
+                    continue;
+                }
+                BlockPos companion = pos.offset(dx, 0, dz);
+                BlockState companionState = level.getBlockState(companion);
+                if (!companionState.isAir() && companionState.canBeReplaced()) {
+                    level.setBlock(companion, Blocks.AIR.defaultBlockState(),
+                            Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            CollisionContext context) {
+        return SHAPE;
+    }
+
+    /** 底座占满 2x2（本方块为 +x/+z 角），要求另外 3 个伴随格可替换。 */
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        for (int dx = -1; dx <= 0; dx++) {
+            for (int dz = -1; dz <= 0; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                if (!level.getBlockState(pos.offset(dx, 0, dz)).canBeReplaced()) {
+                    return false;
+                }
+            }
+        }
+        return super.canSurvive(state, level, pos);
     }
 
     @Override

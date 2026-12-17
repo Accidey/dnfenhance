@@ -25,10 +25,22 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-public class DecomposerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public class DecomposerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, GeoBlockEntity {
+    private static final RawAnimation RAW_IDLE = RawAnimation.begin().thenLoop("animation.decomposer.idle");
+    private static final RawAnimation RAW_WORKING = RawAnimation.begin().thenLoop("animation.decomposer.working");
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
     public static final int SLOT_EQUIP = 0;
     public static final int SLOT_BUFFER_START = 1;
     public static final int BUFFER_SIZE = 9;
@@ -45,7 +57,11 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DecomposerBlockEntity be) {
         if (level.isClientSide()) return;
-        be.powered = level.hasNeighborSignal(pos);
+        boolean nowPowered = EnhanceLogic.hasMachineSignal(level, pos);
+        if (be.powered != nowPowered) {
+            be.powered = nowPowered;
+            be.setChanged();
+        }
         if (be.litTimer > 0) be.litTimer--;
         be.updateLit();
 
@@ -164,6 +180,21 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
     public void setPowered(boolean value) {
         this.powered = value;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("main", 2, this::animationState));
+    }
+
+    private PlayState animationState(AnimationTest<DecomposerBlockEntity> state) {
+        DecomposerBlockEntity be = state.animatable();
+        return be.powered ? state.setAndContinue(RAW_WORKING) : state.setAndContinue(RAW_IDLE);
     }
 
     @Override

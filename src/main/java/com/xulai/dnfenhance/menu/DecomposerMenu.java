@@ -29,7 +29,7 @@ public class DecomposerMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(decomposer, SLOT_EQUIP, 48, 20) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return EnhanceLogic.canEnhance(stack);
+                return EnhanceLogic.canDecompose(stack);
             }
 
             @Override
@@ -115,7 +115,7 @@ public class DecomposerMenu extends AbstractContainerMenu {
             if (index < MACHINE_SLOTS) {
                 if (!this.moveItemStackTo(stack, MACHINE_SLOTS, MACHINE_SLOTS + 36, true)) return ItemStack.EMPTY;
             } else {
-                if (EnhanceLogic.canEnhance(stack)) {
+                if (EnhanceLogic.canDecompose(stack)) {
                     if (!this.moveItemStackTo(stack, SLOT_EQUIP, SLOT_EQUIP + 1, false)) return ItemStack.EMPTY;
                 } else if (index < MACHINE_SLOTS + 27) {
                     if (!this.moveItemStackTo(stack, MACHINE_SLOTS + 27, MACHINE_SLOTS + 36, false)) return ItemStack.EMPTY;
