@@ -1,10 +1,14 @@
 package com.xulai.dnfenhance.enhance;
 
+import com.xulai.dnfenhance.block.EnhancementFurnaceBlock;
 import com.xulai.dnfenhance.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -23,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,6 +35,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class KaiLiPigHelper {
@@ -42,6 +48,11 @@ public final class KaiLiPigHelper {
 
     public static final String TAG_ACTIVE = "dnfenhance_kai_li_active";
 
+    private static final String DATA_ANCHOR_POS = "dnfenhance_kai_li_furnace_pos";
+    private static final String DATA_ANCHOR_DIM = "dnfenhance_kai_li_furnace_dim";
+
+    private record Anchor(ResourceKey<Level> dimension, BlockPos pos) {}
+
     public enum KaiLiVariant { NORMAL, BLACKENED, MASTER }
 
     public static final int MASTER_GEAR_LEVEL = 10;
@@ -52,7 +63,7 @@ public final class KaiLiPigHelper {
     private static final Map<UUID, MasterState> ACTIVE_MASTERS = new HashMap<>();
 
     private static final class MasterState {
-        final Pig pig;
+        Pig pig;
         final KaiLiVariant variant;
         final boolean active;
         long nextTntAt;
@@ -90,6 +101,13 @@ public final class KaiLiPigHelper {
 
     public static void onMasterDied(Entity pig) {
         ACTIVE_MASTERS.remove(pig.getUUID());
+    }
+
+    public static void onPigRelocated(Pig pig) {
+        ACTIVE_MASTERS.computeIfPresent(pig.getUUID(), (id, state) -> {
+            state.pig = pig;
+            return state;
+        });
     }
 
     public static void tickMasters(MinecraftServer server) {
@@ -365,14 +383,15 @@ public final class KaiLiPigHelper {
             double z = pos.getZ() + 0.5 + Math.sin(angle) * dist;
             BlockPos feet = BlockPos.containing(x, y, z);
             if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()) {
-                Pig pig = spawnNamedPig(level, x, y, z, variant);
+                Pig pig = spawnNamedPig(level, x, y, z, pos, variant);
                 if (pig != null) return pig;
             }
         }
-        return spawnNamedPig(level, pos.getX() + 0.5 + 1.5, y, pos.getZ() + 0.5, variant);
+        return spawnNamedPig(level, pos.getX() + 0.5 + 1.5, y, pos.getZ() + 0.5, pos, variant);
     }
 
-    private static Pig spawnNamedPig(ServerLevel level, double x, double y, double z, KaiLiVariant variant) {
+    private static Pig spawnNamedPig(ServerLevel level, double x, double y, double z,
+            BlockPos anchor, KaiLiVariant variant) {
         Pig pig = EntityType.PIG.create(level);
         if (pig == null) return null;
         pig.moveTo(x, y, z, level.random.nextFloat() * 360.0F, 0.0F);
@@ -394,6 +413,7 @@ public final class KaiLiPigHelper {
             }
         }
         level.addFreshEntity(pig);
+        bindAnchor(pig, level, anchor);
         return pig;
     }
 
@@ -418,6 +438,129 @@ public final class KaiLiPigHelper {
         EnhanceLogic.applyLevel(stack, MASTER_GEAR_LEVEL);
         pig.setItemSlot(slot, stack);
         pig.setDropChance(slot, 0.0F);
+    }
+
+    private static void bindAnchor(Pig pig, ServerLevel level, BlockPos furnacePos) {
+        pig.getPersistentData().putLong(DATA_ANCHOR_POS, furnacePos.asLong());
+        pig.getPersistentData().putString(DATA_ANCHOR_DIM, level.dimension().location().toString());
+    }
+
+    private static void clearAnchor(Pig pig) {
+        pig.getPersistentData().remove(DATA_ANCHOR_POS);
+        pig.getPersistentData().remove(DATA_ANCHOR_DIM);
+    }
+
+    private static Anchor anchorOf(Pig pig) {
+        var data = pig.getPersistentData();
+        if (!data.contains(DATA_ANCHOR_POS) || !data.contains(DATA_ANCHOR_DIM)) return null;
+        try {
+            ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION,
+                    ResourceLocation.parse(data.getString(DATA_ANCHOR_DIM)));
+            return new Anchor(dimension, BlockPos.of(data.getLong(DATA_ANCHOR_POS)));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static boolean furnaceValid(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof EnhancementFurnaceBlock;
+    }
+
+    private static BlockPos nearestFurnace(ServerLevel level, BlockPos center, double radius) {
+        int reach = (int) Math.ceil(radius);
+        BlockPos best = null;
+        double bestDist = radius * radius;
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dy = -reach; dy <= reach; dy++) {
+                for (int dz = -reach; dz <= reach; dz++) {
+                    BlockPos candidate = center.offset(dx, dy, dz);
+                    if (!furnaceValid(level, candidate)) continue;
+                    double dist = candidate.distSqr(center);
+                    if (dist <= bestDist) {
+                        bestDist = dist;
+                        best = candidate;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean outsideAura(Pig pig, BlockPos furnace, double radius) {
+        AABB box = new AABB(furnace).inflate(radius);
+        return !box.intersects(pig.getBoundingBox());
+    }
+
+    private static BlockPos findLanding(ServerLevel level, BlockPos furnace, double radius) {
+        double maxOffset = Math.min(2.0, radius);
+        for (int attempt = 0; attempt < 12; attempt++) {
+            double angle = level.random.nextDouble() * Math.PI * 2.0;
+            double dist = 1.0 + level.random.nextDouble() * Math.max(0.0, maxOffset - 1.0);
+            if (dist > radius) continue;
+            double x = furnace.getX() + 0.5 + Math.cos(angle) * dist;
+            double z = furnace.getZ() + 0.5 + Math.sin(angle) * dist;
+            BlockPos feet = BlockPos.containing(x, furnace.getY() + 1.0, z);
+            if (Math.abs(feet.getX() - furnace.getX()) > radius
+                    || Math.abs(feet.getZ() - furnace.getZ()) > radius) continue;
+            if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()) {
+                return feet;
+            }
+        }
+        return null;
+    }
+
+    private static void relocate(Pig pig, ServerLevel origin, ServerLevel home, BlockPos landing) {
+        double x = landing.getX() + 0.5;
+        double y = landing.getY();
+        double z = landing.getZ() + 0.5;
+        origin.playSound(null, pig.getX(), pig.getY(), pig.getZ(),
+                SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+        origin.sendParticles(ParticleTypes.PORTAL,
+                pig.getX(), pig.getY() + 0.5, pig.getZ(), 20, 0.3, 0.5, 0.3, 0.02);
+        boolean changed;
+        if (origin == home) {
+            pig.teleportTo(x, y, z);
+            changed = true;
+        } else {
+            changed = pig.teleportTo(home, x, y, z, Set.of(), pig.getYRot(), pig.getXRot());
+        }
+        if (changed) {
+            Entity replacement = home.getEntity(pig.getUUID());
+            if (replacement instanceof Pig moved) {
+                onPigRelocated(moved);
+            }
+        }
+        home.playSound(null, x, y, z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+        home.sendParticles(ParticleTypes.PORTAL, x, y + 0.5, z, 20, 0.3, 0.5, 0.3, 0.02);
+    }
+
+    public static void tickLeash(MinecraftServer server) {
+        if (!EnhanceConfig.PIG_ENABLED.get()) return;
+        double radius = EnhanceConfig.PIG_AURA_RADIUS.get();
+        if (radius <= 0.0) return;
+        for (ServerLevel level : server.getAllLevels()) {
+            List<? extends Pig> pigs = level.getEntities(EntityTypeTest.forClass(Pig.class),
+                    pig -> pig.isAlive() && isSummoned(pig));
+            for (Pig pig : pigs) {
+                Anchor anchor = anchorOf(pig);
+                if (anchor == null) {
+                    BlockPos nearest = nearestFurnace(level, pig.blockPosition(), radius);
+                    if (nearest == null) continue;
+                    bindAnchor(pig, level, nearest);
+                    anchor = new Anchor(level.dimension(), nearest);
+                }
+                ServerLevel home = server.getLevel(anchor.dimension());
+                if (home == null) continue;
+                if (!furnaceValid(home, anchor.pos())) {
+                    clearAnchor(pig);
+                    continue;
+                }
+                if (level == home && !outsideAura(pig, anchor.pos(), radius)) continue;
+                BlockPos landing = findLanding(home, anchor.pos(), radius);
+                if (landing == null) continue;
+                relocate(pig, level, home, landing);
+            }
+        }
     }
 
     public static void dropLoot(ServerLevel level, LivingEntity pig, KaiLiVariant variant, int looting) {

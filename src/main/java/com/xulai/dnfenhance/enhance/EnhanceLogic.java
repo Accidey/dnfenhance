@@ -14,8 +14,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
@@ -44,11 +46,25 @@ public final class EnhanceLogic {
 
     public static boolean canEnhance(ItemStack stack) {
         if (stack.isEmpty()) return false;
+        if (stack.is(ItemTags.HOES)) return true;
         if (stack.getItem() instanceof ProjectileWeaponItem) return true;
         ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
         for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
             if (!isEnhanceable(entry.attribute())) continue;
             if (entry.modifier().amount() > 0.0) return true;
+        }
+        return false;
+    }
+
+    public static boolean canDecompose(ItemStack stack) {
+        return canEnhance(stack) || stack.getItem() instanceof DiggerItem;
+    }
+
+    public static boolean hasMachineSignal(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        for (int dx = -1; dx <= 0; dx++) {
+            for (int dz = -1; dz <= 0; dz++) {
+                if (level.hasNeighborSignal(pos.offset(dx, 0, dz))) return true;
+            }
         }
         return false;
     }
