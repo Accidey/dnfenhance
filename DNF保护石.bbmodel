@@ -1,0 +1,711 @@
+{
+  "meta": {
+    "format_version": "4.5",
+    "model_format": "java_block",
+    "box_uv": false
+  },
+  "name": "DNF保护石",
+  "model_identifier": "",
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 16,
+    "height": 16
+  },
+  "elements": [
+    {
+      "name": "晶带0",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        7,
+        3,
+        6.5
+      ],
+      "to": [
+        9,
+        4.5,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            14.507142857142858,
+            16,
+            15.207142857142857
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            14.507142857142858,
+            16,
+            15.207142857142857
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            13.714285714285714,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            13.714285714285714,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "73e8ebb7-1be0-49b7-b4ac-1c5dd4f58f7e"
+    },
+    {
+      "name": "晶带1",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        6,
+        4.5,
+        6.5
+      ],
+      "to": [
+        10,
+        6,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            12.221428571428572,
+            16,
+            12.92142857142857
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            12.221428571428572,
+            16,
+            12.92142857142857
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            11.428571428571429,
+            16,
+            13.714285714285714
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            11.428571428571429,
+            16,
+            13.714285714285714
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0357c6c6-cf09-43d7-9d71-5d3e6819d3d5"
+    },
+    {
+      "name": "晶带2",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        5,
+        6,
+        6.5
+      ],
+      "to": [
+        11,
+        7.5,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10.666666666666666,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            10.666666666666666,
+            16,
+            16
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            9.142857142857142,
+            16,
+            11.428571428571429
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            9.142857142857142,
+            16,
+            11.428571428571429
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "da9ea541-c1d5-4b5e-bceb-df915c76b782"
+    },
+    {
+      "name": "晶带3",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        4,
+        7.5,
+        6.5
+      ],
+      "to": [
+        12,
+        9,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5.333333333333333,
+            16,
+            10.666666666666666
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            5.333333333333333,
+            16,
+            10.666666666666666
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            6.857142857142857,
+            16,
+            9.142857142857142
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            6.857142857142857,
+            16,
+            9.142857142857142
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "328396f6-7c48-4dc5-b646-cfd1113d2a95"
+    },
+    {
+      "name": "晶带4",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        5,
+        9,
+        6.5
+      ],
+      "to": [
+        11,
+        10.5,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            5.333333333333333
+          ],
+          "texture": 1
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            5.333333333333333
+          ],
+          "texture": 1
+        },
+        "east": {
+          "uv": [
+            0,
+            4.571428571428571,
+            16,
+            6.857142857142857
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            4.571428571428571,
+            16,
+            6.857142857142857
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "e65e690f-1e15-458e-93f3-d368a7f81335"
+    },
+    {
+      "name": "晶带5",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        6,
+        10.5,
+        6.5
+      ],
+      "to": [
+        10,
+        12,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            3.0785714285714283,
+            16,
+            3.7785714285714285
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            3.0785714285714283,
+            16,
+            3.7785714285714285
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            2.2857142857142856,
+            16,
+            4.571428571428571
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            2.2857142857142856,
+            16,
+            4.571428571428571
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "58fa2a0c-7375-4396-8ea9-a8f3fcff4aca"
+    },
+    {
+      "name": "晶带6",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "render_order": "default",
+      "allow_mirror_modeling": true,
+      "from": [
+        7,
+        12,
+        6.5
+      ],
+      "to": [
+        9,
+        13.5,
+        9.5
+      ],
+      "autouv": 0,
+      "color": 7,
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.7928571428571428,
+            16,
+            1.4928571428571429
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0.7928571428571428,
+            16,
+            1.4928571428571429
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            2.2857142857142856
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            2.2857142857142856
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            1.5,
+            16,
+            3
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            13,
+            16,
+            14.5
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c250ca87-07f6-44dc-a678-e6cb64bf7465"
+    }
+  ],
+  "outliner": [
+    {
+      "name": "DNF保护石",
+      "origin": [
+        8,
+        8,
+        8
+      ],
+      "color": 0,
+      "uuid": "425ef90e-6a42-4b12-8851-7ef61ee65a1a",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": false,
+      "children": [
+        "73e8ebb7-1be0-49b7-b4ac-1c5dd4f58f7e",
+        "0357c6c6-cf09-43d7-9d71-5d3e6819d3d5",
+        "da9ea541-c1d5-4b5e-bceb-df915c76b782",
+        "328396f6-7c48-4dc5-b646-cfd1113d2a95",
+        "e65e690f-1e15-458e-93f3-d368a7f81335",
+        "58fa2a0c-7375-4396-8ea9-a8f3fcff4aca",
+        "c250ca87-07f6-44dc-a678-e6cb64bf7465"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "path": "",
+      "name": "luck_charm_gem.png",
+      "folder": "block",
+      "namespace": "dnfenhance",
+      "id": "0",
+      "width": 256,
+      "height": 256,
+      "uv_width": 16,
+      "uv_height": 16,
+      "particle": false,
+      "render_mode": "default",
+      "rendered_mode": "default",
+      "visible": true,
+      "internal": true,
+      "saved": false,
+      "uuid": "169e7ca2-bf3d-494e-8ba0-1291aca560ed",
+      "relative_path": "",
+      "sync_to_project": "",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAFOklEQVR42u3d22vPcRzHcdfKhRxnZtbshB/b2mZsxTCyVohmzuRiNyvtQnOBcCNiRS5ElMPFbuxiU05Fu5EkJBfKDXdKKa7cffwHc/G+8OXzuHj8Ce/n1ave075fXJMifpzaEPJrXz9k6+3BtpBnh+pDpgkACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIABQ2AF/PtaeIb8fXhfzs2wnZerW3NeTx/roQAQABEAAQAAGAvAOQxvunJABQ3AD86X4FAARAAEAABAAEQABAAAQABEAAQAAEAPILgCEQWAIKAAiAAIAACAD8nwH4cqYthRztCPncvRmyNbljZcjE7poQAQABEAAQAAEAARAAEAABAAEQABAAAQABEAAQAAEAARAAEAABAAEQABAAAQABEAAQAAGA4gbg04mWFPFxoC3kXVsnZOtR77KQsb4lIQIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAMUNwIfhphTx/khLyOuWDsjWRM/SkNEd1SECAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgDFDcCboZUp4vWB5pCXzashW2Ob6kPubq0KEQAQAAEAARAAEAABAAEQABAAAQABEAAQAAEAARAAEAABAAEQABAAAQABEAAQAAEAARAAKG4AXg6WUsSLPY0hk42rIFujG+tCbvYuDhEAEAABAAEQABAAAYB/MwBpvH9KAgACIAAgAAIAAiAAIAACAAIgACAAAgACIABgCCQAIAACAAIgAPB/BGByYFmKeN63IuRJqRWydaerNuTalsoQAQABEAAQAAEAARAAEAABAAEQABAAAQABEAAQAAEAARAAEAABAAEQABAAAQABEAAQAAGA4gbg6eGGFPFw2/KQsfpmyNb1zuqQK90VIQIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAMUNwIN9dSnifk9DyK2qEmTrSntVyKX1C0MEAARAAEAABAAEQABAAAQABEAAQAAEAARAAEAABAAEQABAAAQABEAAQAAEAARAAEAABACKG4CxXTUp4l53bchIeQNk63xLZci5teUhAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAxQ3A6PbqFHFj3ZKQk/NqIFtnGitCznaUhQgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIABQ3ALd7F6eIyx0xg7MgX8OlBSEn2ueHCAAIgACAAAgA5B2ANN4/JQEAARAAEAABAAEQABAAAQABEAAQAAEAARAAMAQSABAAAQABEAAQAAFAAP5uAG5sXpQiLqyKOTKzArI1tLQsZLh1XogAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAEBxA3C1a2GKON1UHrJtRhlka6B2bshQ05wQAQABEAAQAAGAvAPwp8cgAgACIAAgAAIAAiAAIAACAAIgACAAAgACIABgCCQAIAACAAIgACAAAoAA/N0AjHQuSBHHSvNDOqfPhmwdqI4ZXBEjACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIAAgAAIAAiAAIAACAAIgACAAAgACIABQ2AD8BnociQhm7UyBAAAAAElFTkSuQmCC"
+    },
+    {
+      "path": "",
+      "name": "luck_charm_core.png",
+      "folder": "block",
+      "namespace": "dnfenhance",
+      "id": "1",
+      "width": 256,
+      "height": 256,
+      "uv_width": 16,
+      "uv_height": 16,
+      "particle": false,
+      "render_mode": "default",
+      "rendered_mode": "default",
+      "visible": true,
+      "internal": true,
+      "saved": false,
+      "uuid": "b8a41078-07db-432a-9c15-e28503e8f707",
+      "relative_path": "",
+      "sync_to_project": "",
+      "source": "data:image/png;base64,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"
+    }
+  ]
+}
