@@ -12,13 +12,13 @@ public class EnhancementFurnaceModel extends GeoModel<EnhancementFurnaceBlockEnt
             DnfEnhanceMod.MODID + ":enhancement_furnace_lit", Boolean.class);
 
     private static final Identifier MODEL = Identifier.fromNamespaceAndPath(
-            DnfEnhanceMod.MODID, "geo/enhancement_furnace.geo.json");
+            DnfEnhanceMod.MODID, "enhancement_furnace");
     private static final Identifier TEXTURE_LIT = Identifier.fromNamespaceAndPath(
             DnfEnhanceMod.MODID, "textures/block/steampunk_atlas.png");
     private static final Identifier TEXTURE_OFF = Identifier.fromNamespaceAndPath(
             DnfEnhanceMod.MODID, "textures/block/steampunk_atlas_off.png");
     private static final Identifier ANIMATION = Identifier.fromNamespaceAndPath(
-            DnfEnhanceMod.MODID, "animations/enhancement_furnace.animation.json");
+            DnfEnhanceMod.MODID, "enhancement_furnace");
 
     @Override
     public void addAdditionalStateData(EnhancementFurnaceBlockEntity animatable, Object context,

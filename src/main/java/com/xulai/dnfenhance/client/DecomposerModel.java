@@ -12,13 +12,13 @@ public class DecomposerModel extends GeoModel<DecomposerBlockEntity> {
             DnfEnhanceMod.MODID + ":decomposer_powered", Boolean.class);
 
     private static final Identifier MODEL = Identifier.fromNamespaceAndPath(
-            DnfEnhanceMod.MODID, "geo/decomposer.geo.json");
+            DnfEnhanceMod.MODID, "decomposer");
     private static final Identifier TEXTURE_ON = Identifier.fromNamespaceAndPath(
             DnfEnhanceMod.MODID, "textures/block/decomposer_atlas.png");
     private static final Identifier TEXTURE_OFF = Identifier.fromNamespaceAndPath(
             DnfEnhanceMod.MODID, "textures/block/decomposer_atlas_off.png");
     private static final Identifier ANIMATION = Identifier.fromNamespaceAndPath(
-            DnfEnhanceMod.MODID, "animations/decomposer.animation.json");
+            DnfEnhanceMod.MODID, "decomposer");
 
     @Override
     public void addAdditionalStateData(DecomposerBlockEntity animatable, Object context,
