@@ -58,12 +58,10 @@ public final class EnhanceLogic {
         return false;
     }
 
-    /** 分解机可分解判定：可强化的装备或挖掘类工具（锹/镐/斧/锄）。 */
     public static boolean canDecompose(ItemStack stack) {
         return canEnhance(stack) || stack.getItem() instanceof DiggerItem;
     }
 
-    /** 2x2 机器任意一格收到红石信号即视为通电。 */
     public static boolean hasMachineSignal(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
         for (int dx = -1; dx <= 0; dx++) {
             for (int dz = -1; dz <= 0; dz++) {

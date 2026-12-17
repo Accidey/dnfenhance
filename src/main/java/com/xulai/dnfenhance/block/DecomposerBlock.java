@@ -97,7 +97,6 @@ public class DecomposerBlock extends HorizontalDirectionalBlock implements Entit
         return SHAPE;
     }
 
-    /** 底座刚好占满 2x2（本方块为 +x/+z 角）：放置时要求另外 3 个伴随格为空。 */
     @Override
     public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
         for (int dx = -1; dx <= 0; dx++) {

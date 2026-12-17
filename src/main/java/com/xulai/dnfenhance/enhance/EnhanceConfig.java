@@ -75,7 +75,6 @@ public final class EnhanceConfig {
     public static final ForgeConfigSpec.IntValue PIG_MASTER_TICKET_COUNT;
     public static final ForgeConfigSpec.IntValue PIG_BLACKENED_TICKET_COUNT;
 
-    public static final ForgeConfigSpec.IntValue DECOMPOSE_WORK_TICKS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> DECOMPOSE_OUTPUTS;
 
     public static final ForgeConfigSpec.BooleanValue QINGQUAN_ENABLED;
@@ -647,13 +646,6 @@ public final class EnhanceConfig {
                 "#  and returns the items configured below. Feed gear from the top",
                 "#  with a hopper, extract outputs from the bottom.",
                 "############################################################");
-
-        DECOMPOSE_WORK_TICKS = builder
-                .comment("分解一件装备所需的时间（tick）。200 = 10 秒。",
-                        "Time (ticks) needed to decompose one piece of equipment. 200 = 10 seconds.")
-                .defineInRange("workTicks", 200, 20, 24000);
-
-        builder.comment(" ");
 
         DECOMPOSE_OUTPUTS = builder
                 .comment("每个强化等级的分解产物。第 1 项 = +0（未强化），第 2 项 = +1，以此类推；超出列表长度的等级无法分解。",

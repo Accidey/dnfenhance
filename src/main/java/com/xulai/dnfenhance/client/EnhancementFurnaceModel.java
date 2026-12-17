@@ -5,12 +5,6 @@ import com.xulai.dnfenhance.block.EnhancementFurnaceBlockEntity;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
-/**
- * 强化炉 GeckoLib 模型：
- * - 几何：assets/dnfenhance/geo/enhancement_furnace.geo.json（Blockbench GeckoLib 导出）
- * - 动画：assets/dnfenhance/animations/enhancement_furnace.animation.json
- * - 贴图：激活/红石点亮时用亮灯图集，空闲时用未点亮图集（仅换贴图，不使用自发光 RenderType，兼容光影）
- */
 public class EnhancementFurnaceModel extends GeoModel<EnhancementFurnaceBlockEntity> {
     private static final ResourceLocation MODEL = new ResourceLocation(
             DnfEnhanceMod.MODID, "geo/enhancement_furnace.geo.json");

@@ -101,10 +101,6 @@ public class EnhancementFurnaceBlock extends HorizontalDirectionalBlock implemen
         return SHAPE;
     }
 
-    /**
-     * 底座刚好占满 2x2（本方块为 +x/+z 角）：放置时要求另外 3 个伴随格为空。
-     * 伴随格由 {@code EnhanceEvents#onEntityPlace} 持续保护，无法被其它方块占用。
-     */
     @Override
     public boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
         for (int dx = -1; dx <= 0; dx++) {

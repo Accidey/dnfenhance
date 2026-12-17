@@ -9,6 +9,7 @@ import com.xulai.dnfenhance.registry.ModBlocks;
 import com.xulai.dnfenhance.registry.ModCreativeTabs;
 import com.xulai.dnfenhance.registry.ModItems;
 import com.xulai.dnfenhance.registry.ModMenus;
+import com.xulai.dnfenhance.registry.ModSounds;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -29,6 +30,7 @@ public class DnfEnhanceMod {
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenus.register(modEventBus);
+        ModSounds.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
 
         ModNetworking.register();

@@ -5,14 +5,6 @@ import com.xulai.dnfenhance.block.DecomposerBlockEntity;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
-/**
- * 分解机 GeckoLib 模型：
- * - 几何：assets/dnfenhance/geo/decomposer.geo.json（Blockbench GeckoLib 导出）
- * - 动画：assets/dnfenhance/animations/decomposer.animation.json
- *   - animation.decomposer.idle    没通红石信号
- *   - animation.decomposer.working 通红石信号（10 枚核心齿轮旋转/冲压/抽屉/排汽）
- * - 贴图：通电工作用点亮图集 decomposer_atlas.png，断电用熄灭图集 decomposer_atlas_off.png
- */
 public class DecomposerModel extends GeoModel<DecomposerBlockEntity> {
     private static final ResourceLocation MODEL = new ResourceLocation(
             DnfEnhanceMod.MODID, "geo/decomposer.geo.json");

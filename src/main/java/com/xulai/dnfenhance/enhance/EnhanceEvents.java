@@ -49,7 +49,6 @@ public final class EnhanceEvents {
 
     private static final String MODIFIER_NAME = "DNF Enhance bonus";
 
-    /** 2x2 机器伴随格保护：放置机器时若 2x2 范围内已含机器方块，取消放置。 */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onEntityPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof net.minecraft.world.level.Level level)
@@ -64,7 +63,7 @@ public final class EnhanceEvents {
             for (int dz = 0; dz <= 1; dz++) {
                 var m = pos.offset(dx, 0, dz);
                 if (m.equals(pos) && selfIsMachine) {
-                    continue; // 机器自己不算占用冲突
+                    continue;
                 }
                 var st = level.getBlockState(m);
                 if (st.getBlock() instanceof com.xulai.dnfenhance.block.EnhancementFurnaceBlock

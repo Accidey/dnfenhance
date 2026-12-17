@@ -17,8 +17,10 @@ public final class DecomposeConfig {
     private static List<? extends String> cachedSource = null;
     private static Map<Integer, List<ItemStack>> cachedOutputs = Map.of();
 
+    public static final int WORK_TICKS = 90;
+
     public static int workTicks() {
-        return EnhanceConfig.DECOMPOSE_WORK_TICKS.get();
+        return WORK_TICKS;
     }
 
     public static List<ItemStack> outputsFor(int level) {
