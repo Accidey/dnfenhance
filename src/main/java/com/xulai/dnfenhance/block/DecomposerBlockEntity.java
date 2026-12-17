@@ -2,6 +2,7 @@ package com.xulai.dnfenhance.block;
 
 import com.xulai.dnfenhance.enhance.DecomposeConfig;
 import com.xulai.dnfenhance.enhance.EnhanceLogic;
+import com.xulai.dnfenhance.registry.ModSounds;
 import com.xulai.dnfenhance.menu.DecomposerMenu;
 import com.xulai.dnfenhance.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -73,6 +74,9 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
             return;
         }
 
+        if (be.progress == 0) {
+            level.playSound(null, pos, ModSounds.EQUIP_STRENGTHEN.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+        }
         be.progress++;
         be.litTimer = 20;
         if (be.progress >= DecomposeConfig.workTicks()) {
@@ -85,11 +89,6 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
         return !DecomposeConfig.outputsFor(EnhanceLogic.getLevel(equip)).isEmpty();
     }
 
-    /**
-     * 漏斗式吸取：玩家从上方丢入的可分解装备会被直接吸进装备槽。
-     * 覆盖 2×2 底座整个顶面（BlockEntity 在正角，底座向负方向延伸）。
-     * 不需要红石信号，与漏斗一致；每次 tick 最多吸入 1 件。
-     */
     private void suckDroppedItems(Level level) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
         if (!this.getItem(SLOT_EQUIP).isEmpty()) return;
@@ -102,7 +101,6 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
             ItemStack dropped = entity.getItem();
             if (!EnhanceLogic.canDecompose(dropped)) continue;
 
-            // 只取 1 件，避免整叠装备被一次分解
             this.setItem(SLOT_EQUIP, dropped.copyWithCount(1));
             dropped.shrink(1);
             if (dropped.isEmpty()) {
@@ -168,7 +166,6 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
         Level level = this.level;
         if (level != null) {
-            level.playSound(null, this.worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0f, 0.8f);
             if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.SMOKE,
                         this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 1.1, this.worldPosition.getZ() + 0.5,
@@ -218,7 +215,9 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
     private PlayState animationState(AnimationState<DecomposerBlockEntity> state) {
         DecomposerBlockEntity be = state.getAnimatable();
-        return be.powered ? state.setAndContinue(RAW_WORKING) : state.setAndContinue(RAW_IDLE);
+        BlockState blockState = be.getBlockState();
+        boolean working = blockState.hasProperty(DecomposerBlock.LIT) && blockState.getValue(DecomposerBlock.LIT);
+        return working ? state.setAndContinue(RAW_WORKING) : state.setAndContinue(RAW_IDLE);
     }
 
     public void setPowered(boolean value) {

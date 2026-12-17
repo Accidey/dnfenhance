@@ -58,7 +58,6 @@ repositories {
 
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
-    // GeckoLib（运行时由 mods 里的 geckolib-neoforge-1.21.1-4.9.6.jar 提供，这里仅编译依赖）
     compileOnly files('libs/geckolib-neoforge-1.21.1-4.9.6.jar')
 }
 

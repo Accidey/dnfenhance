@@ -1,5 +1,6 @@
 package com.xulai.dnfenhance.enhance;
 
+import com.xulai.dnfenhance.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -71,9 +72,7 @@ public class EnhanceTicketItem extends Item {
             if (success) {
                 EnhanceLogic.applyLevel(equip, this.ticketLevel);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.0F, 1.1F);
-                level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.6F);
+                        ModSounds.STRENGTHEN_SUCCESS.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                             player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
@@ -84,7 +83,7 @@ public class EnhanceTicketItem extends Item {
                         .withStyle(ChatFormatting.GREEN), false);
             } else {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0F, 0.6F);
+                        ModSounds.STRENGTHEN_FAIL.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ParticleTypes.SMOKE,
                             player.getX(), player.getY() + 1.0, player.getZ(), 15, 0.3, 0.4, 0.3, 0.02);

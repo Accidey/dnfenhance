@@ -43,10 +43,6 @@ import java.util.List;
 public final class EnhanceEvents {
     private EnhanceEvents() {}
 
-    /**
-     * 强化炉 / 分解机底座刚好占满 2x2（机器方块位于 +x/+z 角，
-     * 占用 (x-1..x) x (z-1..z) 四格）。禁止把任何方块放进这 2x2 区域。
-     */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onEntityPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof net.minecraft.world.level.Level level)
@@ -61,7 +57,7 @@ public final class EnhanceEvents {
             for (int dz = 0; dz <= 1; dz++) {
                 var m = pos.offset(dx, 0, dz);
                 if (m.equals(pos) && selfIsMachine) {
-                    continue; // 机器自己不算占用冲突
+                    continue;
                 }
                 var st = level.getBlockState(m);
                 if (st.getBlock() instanceof com.xulai.dnfenhance.block.EnhancementFurnaceBlock
