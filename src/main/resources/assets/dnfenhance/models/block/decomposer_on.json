@@ -1,7 +1,0 @@
-{
-  "parent": "dnfenhance:block/decomposer",
-  "textures": {
-    "slot": "dnfenhance:block/decomposer_slot_on",
-    "mouth": "dnfenhance:block/enhancement_furnace_mouth_on"
-  }
-}
