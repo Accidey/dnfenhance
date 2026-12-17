@@ -12,7 +12,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -45,11 +47,27 @@ public final class EnhanceLogic {
 
     public static boolean canEnhance(ItemStack stack) {
         if (stack.isEmpty()) return false;
+        if (stack.is(ItemTags.HOES)) return true;
         if (stack.getItem() instanceof ProjectileWeaponItem) return true;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             for (var entry : stack.getItem().getDefaultAttributeModifiers(slot).entries()) {
                 if (!isEnhanceable(entry.getKey())) continue;
                 if (entry.getValue().getAmount() > 0.0) return true;
+            }
+        }
+        return false;
+    }
+
+    /** 分解机可分解判定：可强化的装备或挖掘类工具（锹/镐/斧/锄）。 */
+    public static boolean canDecompose(ItemStack stack) {
+        return canEnhance(stack) || stack.getItem() instanceof DiggerItem;
+    }
+
+    /** 2x2 机器任意一格收到红石信号即视为通电。 */
+    public static boolean hasMachineSignal(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        for (int dx = -1; dx <= 0; dx++) {
+            for (int dz = -1; dz <= 0; dz++) {
+                if (level.hasNeighborSignal(pos.offset(dx, 0, dz))) return true;
             }
         }
         return false;

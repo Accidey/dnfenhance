@@ -20,11 +20,21 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.state.BlockState;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
-public class DecomposerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public class DecomposerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, GeoBlockEntity {
     public static final int SLOT_EQUIP = 0;
     public static final int SLOT_BUFFER_START = 1;
     public static final int BUFFER_SIZE = 9;
@@ -35,13 +45,22 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
     private boolean powered = false;
     private int litTimer = 0;
 
+    private static final RawAnimation RAW_IDLE = RawAnimation.begin().thenLoop("animation.decomposer.idle");
+    private static final RawAnimation RAW_WORKING = RawAnimation.begin().thenLoop("animation.decomposer.working");
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
     public DecomposerBlockEntity(BlockPos pos, BlockState state) {
         super(com.xulai.dnfenhance.registry.ModBlockEntities.DECOMPOSER.get(), pos, state);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DecomposerBlockEntity be) {
         if (level.isClientSide) return;
-        be.powered = level.hasNeighborSignal(pos);
+        boolean nowPowered = EnhanceLogic.hasMachineSignal(level, pos);
+        if (be.powered != nowPowered) {
+            be.powered = nowPowered;
+            be.setChanged();
+        }
+        be.suckDroppedItems(level);
         if (be.litTimer > 0) be.litTimer--;
         be.updateLit();
 
@@ -62,6 +81,33 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
     private boolean canDecompose(ItemStack equip) {
         return !DecomposeConfig.outputsFor(EnhanceLogic.getLevel(equip)).isEmpty();
+    }
+
+    /**
+     * 漏斗式吸取：玩家从上方丢入的可分解装备会被直接吸进装备槽。
+     * 覆盖 2×2 底座整个顶面（BlockEntity 在正角，底座向负方向延伸）。
+     * 不需要红石信号，与漏斗一致；每次 tick 最多吸入 1 件。
+     */
+    private void suckDroppedItems(Level level) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
+        if (!this.getItem(SLOT_EQUIP).isEmpty()) return;
+
+        AABB box = new AABB(
+                this.worldPosition.getX() - 1, this.worldPosition.getY() + 1, this.worldPosition.getZ() - 1,
+                this.worldPosition.getX() + 1, this.worldPosition.getY() + 2, this.worldPosition.getZ() + 1);
+        for (ItemEntity entity : serverLevel.getEntitiesOfClass(ItemEntity.class, box)) {
+            if (entity.isRemoved()) continue;
+            ItemStack dropped = entity.getItem();
+            if (!EnhanceLogic.canDecompose(dropped)) continue;
+
+            // 只取 1 件，避免整叠装备被一次分解
+            this.setItem(SLOT_EQUIP, dropped.copyWithCount(1));
+            dropped.shrink(1);
+            if (dropped.isEmpty()) {
+                entity.discard();
+            }
+            break;
+        }
     }
 
     private List<ItemStack> pendingOutputs() {
@@ -158,6 +204,21 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
         return this.powered;
     }
 
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "main", 2, this::animationState));
+    }
+
+    private PlayState animationState(AnimationState<DecomposerBlockEntity> state) {
+        DecomposerBlockEntity be = state.getAnimatable();
+        return be.powered ? state.setAndContinue(RAW_WORKING) : state.setAndContinue(RAW_IDLE);
+    }
+
     public void setPowered(boolean value) {
         this.powered = value;
     }
@@ -225,7 +286,7 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot == SLOT_EQUIP && EnhanceLogic.canEnhance(stack);
+        return slot == SLOT_EQUIP && EnhanceLogic.canDecompose(stack);
     }
 
     @Override
@@ -259,6 +320,7 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, this.items);
         this.progress = Math.max(0, tag.getInt("Progress"));
+        this.powered = tag.getBoolean("Powered");
     }
 
     @Override
@@ -266,6 +328,7 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
         super.saveAdditional(tag);
         ContainerHelper.saveAllItems(tag, this.items);
         tag.putInt("Progress", this.progress);
+        tag.putBoolean("Powered", this.powered);
     }
 
     @Override

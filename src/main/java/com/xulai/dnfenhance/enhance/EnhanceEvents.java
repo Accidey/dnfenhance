@@ -34,6 +34,7 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -47,6 +48,33 @@ public final class EnhanceEvents {
     private EnhanceEvents() {}
 
     private static final String MODIFIER_NAME = "DNF Enhance bonus";
+
+    /** 2x2 机器伴随格保护：放置机器时若 2x2 范围内已含机器方块，取消放置。 */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onEntityPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof net.minecraft.world.level.Level level)
+                || level.isClientSide) {
+            return;
+        }
+        var placedState = event.getPlacedBlock();
+        boolean selfIsMachine = placedState.getBlock() instanceof com.xulai.dnfenhance.block.EnhancementFurnaceBlock
+                || placedState.getBlock() instanceof com.xulai.dnfenhance.block.DecomposerBlock;
+        var pos = event.getPos();
+        for (int dx = 0; dx <= 1; dx++) {
+            for (int dz = 0; dz <= 1; dz++) {
+                var m = pos.offset(dx, 0, dz);
+                if (m.equals(pos) && selfIsMachine) {
+                    continue; // 机器自己不算占用冲突
+                }
+                var st = level.getBlockState(m);
+                if (st.getBlock() instanceof com.xulai.dnfenhance.block.EnhancementFurnaceBlock
+                        || st.getBlock() instanceof com.xulai.dnfenhance.block.DecomposerBlock) {
+                    event.setCanceled(true);
+                    return;
+                }
+            }
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onItemAttributes(ItemAttributeModifierEvent event) {

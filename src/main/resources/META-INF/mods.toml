@@ -63,6 +63,14 @@ DNF-style equipment enhancement. Enhance weapons, tools, armor and bows at the E
     # Side this dependency is applied on - BOTH, CLIENT, or SERVER
     side="BOTH"
 # Here's another dependency
+# GeckoLib：强化炉/分解机模型动画运行时
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.8.6,)"
+    ordering="AFTER"
+    side="BOTH"
+
 [[dependencies.${mod_id}]]
     modId="minecraft"
     mandatory=true

@@ -1,6 +1,0 @@
-{
-  "parent": "dnfenhance:block/enhancement_furnace",
-  "textures": {
-    "mouth": "dnfenhance:block/enhancement_furnace_mouth_on"
-  }
-}

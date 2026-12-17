@@ -65,6 +65,8 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
+    // GeckoLib（运行时由 mods 里的 geckolib-forge-1.20.1-4.8.6.jar 提供，这里仅编译依赖）
+    compileOnly files('libs/geckolib-forge-1.20.1-4.8.6.jar')
 }
 
 tasks.withType(ProcessResources).configureEach {
