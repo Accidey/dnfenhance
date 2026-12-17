@@ -79,7 +79,6 @@ public class EnhancementFurnaceBlock extends HorizontalDirectionalBlock implemen
         return SHAPE;
     }
 
-    /** 底座占满 2x2（本方块为 +x/+z 角），要求另外 3 个伴随格可替换。 */
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         for (int dx = -1; dx <= 0; dx++) {

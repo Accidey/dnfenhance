@@ -1,0 +1,26 @@
+{
+  "strengthen_success": {
+    "sounds": [
+      {
+        "name": "dnfenhance:strengthen_success",
+        "stream": false
+      }
+    ]
+  },
+  "strengthen_fail": {
+    "sounds": [
+      {
+        "name": "dnfenhance:strengthen_fail",
+        "stream": false
+      }
+    ]
+  },
+  "equip_strengthen": {
+    "sounds": [
+      {
+        "name": "dnfenhance:equip_strengthen",
+        "stream": false
+      }
+    ]
+  }
+}

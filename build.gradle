@@ -67,7 +67,6 @@ configurations {
 dependencies {
     implementation "net.neoforged:neoforge:${neo_version}"
 
-    // GeckoLib 5.x（运行时由 mods 里的 geckolib-neoforge-26.3-5.5.7.jar 提供，这里仅编译依赖）
     compileOnly files('libs/geckolib-neoforge-26.3-5.5.7.jar')
 }
 

@@ -9,6 +9,7 @@ import com.xulai.dnfenhance.registry.ModCreativeTabs;
 import com.xulai.dnfenhance.registry.ModDataComponents;
 import com.xulai.dnfenhance.registry.ModItems;
 import com.xulai.dnfenhance.registry.ModMenus;
+import com.xulai.dnfenhance.registry.ModSounds;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -26,6 +27,7 @@ public class DnfEnhanceMod {
         ModDataComponents.register(modEventBus);
         ModBlockEntities.register(modEventBus);
         ModMenus.register(modEventBus);
+        ModSounds.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
 
         modEventBus.addListener(ModNetworking::register);

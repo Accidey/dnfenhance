@@ -7,14 +7,6 @@ import com.xulai.dnfenhance.DnfEnhanceMod;
 import com.xulai.dnfenhance.block.DecomposerBlockEntity;
 import net.minecraft.resources.Identifier;
 
-/**
- * 分解机 GeckoLib 模型（GeckoLib 5.x）：
- * - 几何：assets/dnfenhance/geo/decomposer.geo.json
- * - 动画：assets/dnfenhance/animations/decomposer.animation.json
- *   - animation.decomposer.idle    未通红石
- *   - animation.decomposer.working 通红石信号（齿轮旋转/冲压/排汽）
- * - 贴图：工作用 decomposer_atlas.png，断电用 decomposer_atlas_off.png
- */
 public class DecomposerModel extends GeoModel<DecomposerBlockEntity> {
     public static final DataTicket<Boolean> POWERED = DataTicket.create(
             DnfEnhanceMod.MODID + ":decomposer_powered", Boolean.class);

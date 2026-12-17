@@ -43,7 +43,6 @@ import java.util.List;
 public final class EnhanceEvents {
     private EnhanceEvents() {}
 
-    /** 机器占 2x2 底座：禁止在伴随格放置其它方块，避免模型被遮挡。 */
     @SubscribeEvent
     public static void onEntityPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof net.minecraft.world.level.Level level)
