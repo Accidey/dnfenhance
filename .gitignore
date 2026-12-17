@@ -1,0 +1,38 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+
+# Files from Forge MDK
+forge*changelog.txt
+
+# local agent workspace and reference sources
+.workbuddy/
+geckolib-*/
+*.log
+build-log.txt
+*.miora
+generated-images/
+.github/modernize/
+/README.txt
+/changelog.txt
+/CREDITS.txt
+/LICENSE.txt
