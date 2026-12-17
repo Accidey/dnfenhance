@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
@@ -43,11 +44,27 @@ public final class EnhanceLogic {
 
     public static boolean canEnhance(ItemStack stack) {
         if (stack.isEmpty()) return false;
+        if (stack.typeHolder().is(ItemTags.HOES)) return true;
         if (stack.getItem() instanceof ProjectileWeaponItem) return true;
         ItemAttributeModifiers modifiers = stack.getAttributeModifiers();
         for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
             if (!isEnhanceable(entry.attribute())) continue;
             if (entry.modifier().amount() > 0.0) return true;
+        }
+        return false;
+    }
+
+    public static boolean canDecompose(ItemStack stack) {
+        // 26.x 已移除 DiggerItem，改以 TOOL 数据组件判断工具（镐/斧/铲/锄等），对齐主工程允许分解工具
+        return canEnhance(stack) || stack.has(DataComponents.TOOL);
+    }
+
+    /** 机器为 2x2 底座，取自身及相邻伴随格的任意红石信号。 */
+    public static boolean hasMachineSignal(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        for (int dx = -1; dx <= 0; dx++) {
+            for (int dz = -1; dz <= 0; dz++) {
+                if (level.hasNeighborSignal(pos.offset(dx, 0, dz))) return true;
+            }
         }
         return false;
     }

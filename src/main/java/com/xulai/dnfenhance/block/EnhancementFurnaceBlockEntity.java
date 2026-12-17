@@ -29,13 +29,35 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
-public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, GeoBlockEntity {
     public static final int SLOT_CARBON = 0;
     public static final int SLOT_EQUIP = 1;
     public static final int SLOT_PROTECT = 2;
+    public static final int ANIM_IDLE = 0;
+    public static final int ANIM_ENHANCING = 1;
+    public static final int ANIM_SUCCESS = 2;
+    public static final int ANIM_FAILURE = 3;
+    private static final int OUTCOME_NONE = 0;
+    private static final int OUTCOME_SUCCESS = 1;
+    private static final int OUTCOME_FAILURE = 2;
+
+    private static final RawAnimation RAW_IDLE = RawAnimation.begin().thenLoop("animation.enhancement_furnace.idle");
+    private static final RawAnimation RAW_ENHANCING = RawAnimation.begin().thenLoop("animation.enhancement_furnace.enhancing");
+    private static final RawAnimation RAW_SUCCESS = RawAnimation.begin().thenPlayAndHold("animation.enhancement_furnace.success");
+    private static final RawAnimation RAW_FAILURE = RawAnimation.begin().thenPlayAndHold("animation.enhancement_furnace.failure");
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     private NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
     private int autoTarget = 0;
@@ -47,6 +69,9 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
     private boolean pityReady = false;
     private int auraCount = 0;
     private int auraVariant = -1;
+    private int animPhase = ANIM_IDLE;
+    private int phaseTicks = 0;
+    private int pendingOutcome = OUTCOME_NONE;
 
     public EnhancementFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(com.xulai.dnfenhance.registry.ModBlockEntities.ENHANCEMENT_FURNACE.get(), pos, state);
@@ -57,11 +82,16 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
         KaiLiPigHelper.NearbyAura aura = KaiLiPigHelper.scanAura(level, pos);
         be.auraCount = aura.count();
         be.auraVariant = aura.variant() == null ? -1 : aura.variant().ordinal();
-        boolean powered = level.hasNeighborSignal(pos);
-        if (be.autoTarget > 0 && powered) {
+        boolean powered = EnhanceLogic.hasMachineSignal(level, pos);
+        boolean autoActive = be.autoTarget > 0 && powered;
+        if (powered && be.litTimer < 2) {
+            be.litTimer = 2;
+        }
+        if (autoActive) {
             be.litTimer = 40;
         }
         be.updateLit();
+        be.tickAnimation(autoActive);
         if (be.autoTarget <= 0) return;
         if (!powered) return;
         be.tickCounter++;
@@ -118,6 +148,11 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                                     .withStyle(ChatFormatting.YELLOW));
                 }
             }
+            return;
+        }
+
+        // 成功/失败动画播放期间暂停自动强化节奏，避免刚播几 tick 就被下一次强化打断
+        if (be.animPhase == ANIM_SUCCESS || be.animPhase == ANIM_FAILURE) {
             return;
         }
 
@@ -182,6 +217,7 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
         boolean summoned = maybeSummonKaiLi(level, pos, player);
 
         if (success) {
+            this.playOutcomeAnim(OUTCOME_SUCCESS);
             if (!summoned) {
                 this.kaiLiLuck = Math.min(1.0, this.kaiLiLuck + EnhanceConfig.PIG_LUCK_PER_SUCCESS.get());
             }
@@ -199,6 +235,7 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                         Component.translatable("dnfenhance.msg.success", target).withStyle(ChatFormatting.GREEN), false);
             }
         } else if (aura.resetToZero()) {
+                this.playOutcomeAnim(OUTCOME_FAILURE);
                 EnhanceLogic.applyLevel(equip, 0);
                 this.autoTarget = 0;
                 level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0f, 0.6f);
@@ -211,6 +248,7 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                             Component.translatable("dnfenhance.msg.fail_reset").withStyle(ChatFormatting.DARK_RED), false);
                 }
             } else {
+            this.playOutcomeAnim(OUTCOME_FAILURE);
             switch (EnhanceLogic.penaltyType(target)) {
                 case DESTROY -> {
                     ItemStack protect = this.getItem(SLOT_PROTECT);
@@ -313,6 +351,70 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                     .withStyle(ChatFormatting.LIGHT_PURPLE), false);
         }
         return true;
+    }
+
+    /** 结果判定的那一刻立即停止当前动画，直接切换到成功/失败动画。 */
+    private void playOutcomeAnim(int outcome) {
+        this.animPhase = outcome == OUTCOME_SUCCESS ? ANIM_SUCCESS : ANIM_FAILURE;
+        this.phaseTicks = outcome == OUTCOME_SUCCESS ? 26 : 27;
+        this.pendingOutcome = OUTCOME_NONE;
+        this.setChanged();
+    }
+
+    private void tickAnimation(boolean holdEnhancing) {
+        if (this.animPhase == ANIM_ENHANCING) {
+            if (holdEnhancing) {
+                this.phaseTicks = 20;
+                return;
+            }
+            if (this.phaseTicks > 0) this.phaseTicks--;
+            if (this.phaseTicks <= 0) {
+                this.animPhase = ANIM_IDLE;
+                this.phaseTicks = 0;
+                this.setChanged();
+            }
+        } else if (this.animPhase == ANIM_SUCCESS || this.animPhase == ANIM_FAILURE) {
+            if (--this.phaseTicks <= 0) {
+                this.animPhase = ANIM_IDLE;
+                this.phaseTicks = 0;
+                this.setChanged();
+            }
+        }
+    }
+
+    /** 客户端渲染判定：动画期间或红石点亮（LIT）时点亮灯窗、旋转齿轮。 */
+    public boolean isLitVisual() {
+        if (this.animPhase != ANIM_IDLE) return true;
+        BlockState state = this.getBlockState();
+        return state.hasProperty(EnhancementFurnaceBlock.LIT) && state.getValue(EnhancementFurnaceBlock.LIT);
+    }
+
+    public int getAnimPhase() {
+        return this.animPhase;
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>("main", 2, this::animationState));
+    }
+
+    private PlayState animationState(AnimationTest<EnhancementFurnaceBlockEntity> state) {
+        EnhancementFurnaceBlockEntity be = state.animatable();
+        switch (be.animPhase) {
+            case ANIM_SUCCESS:
+                return state.setAndContinue(RAW_SUCCESS);
+            case ANIM_FAILURE:
+                return state.setAndContinue(RAW_FAILURE);
+            case ANIM_ENHANCING:
+                return state.setAndContinue(RAW_ENHANCING);
+            default:
+                return be.isLitVisual() ? state.setAndContinue(RAW_ENHANCING) : state.setAndContinue(RAW_IDLE);
+        }
     }
 
     private void updateLit() {
@@ -482,6 +584,9 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
         }
         output.putDouble("KaiLiLuck", this.kaiLiLuck);
         output.putBoolean("PityReady", this.pityReady);
+        output.putInt("AnimPhase", this.animPhase);
+        output.putInt("PhaseTicks", this.phaseTicks);
+        output.putInt("PendingOutcome", this.pendingOutcome);
     }
 
     @Override
@@ -496,6 +601,9 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
         this.autoOwner = (ownerMost != 0L || ownerLeast != 0L) ? new UUID(ownerMost, ownerLeast) : null;
         this.kaiLiLuck = Math.max(0.0, Math.min(1.0, input.getDoubleOr("KaiLiLuck", 0.0)));
         this.pityReady = input.getBooleanOr("PityReady", false);
+        this.animPhase = Math.max(0, Math.min(3, input.getIntOr("AnimPhase", 0)));
+        this.phaseTicks = Math.max(0, input.getIntOr("PhaseTicks", 0));
+        this.pendingOutcome = input.getIntOr("PendingOutcome", 0);
     }
 
     @Override

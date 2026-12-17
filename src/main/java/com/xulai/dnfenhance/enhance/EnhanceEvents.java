@@ -28,6 +28,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -41,6 +42,33 @@ import java.util.List;
 @EventBusSubscriber(modid = DnfEnhanceMod.MODID)
 public final class EnhanceEvents {
     private EnhanceEvents() {}
+
+    /** 机器占 2x2 底座：禁止在伴随格放置其它方块，避免模型被遮挡。 */
+    @SubscribeEvent
+    public static void onEntityPlace(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getLevel() instanceof net.minecraft.world.level.Level level)
+                || level.isClientSide()) {
+            return;
+        }
+        var placedState = event.getPlacedBlock();
+        boolean selfIsMachine = placedState.getBlock() instanceof com.xulai.dnfenhance.block.EnhancementFurnaceBlock
+                || placedState.getBlock() instanceof com.xulai.dnfenhance.block.DecomposerBlock;
+        var pos = event.getPos();
+        for (int dx = 0; dx <= 1; dx++) {
+            for (int dz = 0; dz <= 1; dz++) {
+                var m = pos.offset(dx, 0, dz);
+                if (m.equals(pos) && selfIsMachine) {
+                    continue;
+                }
+                var st = level.getBlockState(m);
+                if (st.getBlock() instanceof com.xulai.dnfenhance.block.EnhancementFurnaceBlock
+                        || st.getBlock() instanceof com.xulai.dnfenhance.block.DecomposerBlock) {
+                    event.setCanceled(true);
+                    return;
+                }
+            }
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onItemAttributes(ItemAttributeModifierEvent event) {
