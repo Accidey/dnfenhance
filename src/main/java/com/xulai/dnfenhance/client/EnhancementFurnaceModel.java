@@ -7,13 +7,6 @@ import com.xulai.dnfenhance.DnfEnhanceMod;
 import com.xulai.dnfenhance.block.EnhancementFurnaceBlockEntity;
 import net.minecraft.resources.Identifier;
 
-/**
- * 强化炉 GeckoLib 模型（GeckoLib 5.x）：
- * - 几何：assets/dnfenhance/geo/enhancement_furnace.geo.json
- * - 动画：assets/dnfenhance/animations/enhancement_furnace.animation.json
- * - 贴图：点亮时用 steampunk_atlas.png，空闲用 steampunk_atlas_off.png
- *   5.x 中 getTextureResource 只拿到 GeoRenderState，故通过 DataTicket 传递点亮状态。
- */
 public class EnhancementFurnaceModel extends GeoModel<EnhancementFurnaceBlockEntity> {
     public static final DataTicket<Boolean> LIT = DataTicket.create(
             DnfEnhanceMod.MODID + ":enhancement_furnace_lit", Boolean.class);

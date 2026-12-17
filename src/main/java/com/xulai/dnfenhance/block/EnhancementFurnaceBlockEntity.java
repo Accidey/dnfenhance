@@ -3,6 +3,7 @@ package com.xulai.dnfenhance.block;
 import com.xulai.dnfenhance.enhance.EnhanceConfig;
 import com.xulai.dnfenhance.enhance.EnhanceLogic;
 import com.xulai.dnfenhance.enhance.KaiLiPigHelper;
+import com.xulai.dnfenhance.registry.ModSounds;
 import com.xulai.dnfenhance.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -51,6 +52,8 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
     private static final int OUTCOME_NONE = 0;
     private static final int OUTCOME_SUCCESS = 1;
     private static final int OUTCOME_FAILURE = 2;
+    private static final int OUTCOME_SUCCESS_TICKS = 59;
+    private static final int OUTCOME_FAILURE_TICKS = 58;
 
     private static final RawAnimation RAW_IDLE = RawAnimation.begin().thenLoop("animation.enhancement_furnace.idle");
     private static final RawAnimation RAW_ENHANCING = RawAnimation.begin().thenLoop("animation.enhancement_furnace.enhancing");
@@ -146,7 +149,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
             return;
         }
 
-        // 成功/失败动画播放期间暂停自动强化节奏，避免刚播几 tick 就被下一次强化打断
         if (be.animPhase == ANIM_SUCCESS || be.animPhase == ANIM_FAILURE) {
             return;
         }
@@ -217,8 +219,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                 this.kaiLiLuck = Math.min(1.0, this.kaiLiLuck + EnhanceConfig.PIG_LUCK_PER_SUCCESS.get());
             }
             EnhanceLogic.applyLevel(equip, target);
-            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1.0f, 1.1f);
-            level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.6f);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 20, 0.4, 0.6, 0.4, 0.02);
@@ -233,7 +233,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                 this.playOutcomeAnim(OUTCOME_FAILURE);
                 EnhanceLogic.applyLevel(equip, 0);
                 this.autoTarget = 0;
-                level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0f, 0.6f);
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(ParticleTypes.SMOKE,
                             pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 15, 0.3, 0.4, 0.3, 0.02);
@@ -251,7 +250,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                         if (EnhanceConfig.PROTECTION_CONSUME.get()) {
                             protect.shrink(1);
                         }
-                        level.playSound(null, pos, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0f, 1.0f);
                         if (level instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
                                     pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 40, 0.5, 0.6, 0.5, 0.05);
@@ -265,8 +263,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                     } else {
                         this.setItem(SLOT_EQUIP, net.minecraft.world.item.ItemStack.EMPTY);
                         this.autoTarget = 0;
-                        level.playSound(null, pos, SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
-                        level.playSound(null, pos, SoundEvents.ANVIL_BREAK, SoundSource.PLAYERS, 1.0f, 0.9f);
                         if (level instanceof ServerLevel serverLevel) {
                             serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
                                     pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 30, 0.4, 0.5, 0.4, 0.02);
@@ -280,7 +276,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                 case DOWNGRADE -> {
                     int newLevel = Math.max(0, current - EnhanceLogic.penaltyDowngrade(target));
                     EnhanceLogic.applyLevel(equip, newLevel);
-                    level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.0f, 0.6f);
                     if (level instanceof ServerLevel serverLevel) {
                         serverLevel.sendParticles(ParticleTypes.SMOKE,
                                 pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 15, 0.3, 0.4, 0.3, 0.02);
@@ -291,7 +286,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
                     }
                 }
                 default -> {
-                    level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.6f, 1.2f);
                     if (player != null) {
                         player.sendSystemMessage(
                                 Component.translatable("dnfenhance.msg.fail_safe").withStyle(ChatFormatting.YELLOW), false);
@@ -348,10 +342,15 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
         return true;
     }
 
-    /** 结果判定的那一刻立即停止当前动画，直接切换到成功/失败动画。 */
     private void playOutcomeAnim(int outcome) {
         this.animPhase = outcome == OUTCOME_SUCCESS ? ANIM_SUCCESS : ANIM_FAILURE;
-        this.phaseTicks = outcome == OUTCOME_SUCCESS ? 26 : 27;
+        this.phaseTicks = outcome == OUTCOME_SUCCESS ? OUTCOME_SUCCESS_TICKS : OUTCOME_FAILURE_TICKS;
+        this.litTimer = Math.max(this.litTimer, this.phaseTicks);
+        if (this.level != null) {
+            this.level.playSound(null, this.worldPosition,
+                    outcome == OUTCOME_SUCCESS ? ModSounds.STRENGTHEN_SUCCESS.get() : ModSounds.STRENGTHEN_FAIL.get(),
+                    SoundSource.BLOCKS, 1.0f, 1.0f);
+        }
         this.pendingOutcome = OUTCOME_NONE;
         this.setChanged();
     }
@@ -377,7 +376,6 @@ public class EnhancementFurnaceBlockEntity extends BaseContainerBlockEntity impl
         }
     }
 
-    /** 客户端渲染判定：动画期间或红石点亮（LIT）时点亮灯窗、旋转齿轮。 */
     public boolean isLitVisual() {
         if (this.animPhase != ANIM_IDLE) return true;
         BlockState state = this.getBlockState();

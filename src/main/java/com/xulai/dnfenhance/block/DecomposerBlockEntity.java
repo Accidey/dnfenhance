@@ -2,6 +2,7 @@ package com.xulai.dnfenhance.block;
 
 import com.xulai.dnfenhance.enhance.DecomposeConfig;
 import com.xulai.dnfenhance.enhance.EnhanceLogic;
+import com.xulai.dnfenhance.registry.ModSounds;
 import com.xulai.dnfenhance.menu.DecomposerMenu;
 import com.xulai.dnfenhance.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -72,6 +73,9 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
             return;
         }
 
+        if (be.progress == 0) {
+            level.playSound(null, pos, ModSounds.EQUIP_STRENGTHEN.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+        }
         be.progress++;
         be.litTimer = 20;
         if (be.progress >= DecomposeConfig.workTicks()) {
@@ -140,7 +144,6 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
         Level level = this.level;
         if (level != null) {
-            level.playSound(null, this.worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0f, 0.8f);
             if (level instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.SMOKE,
                         this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 1.1, this.worldPosition.getZ() + 0.5,
@@ -194,7 +197,9 @@ public class DecomposerBlockEntity extends BaseContainerBlockEntity implements W
 
     private PlayState animationState(AnimationTest<DecomposerBlockEntity> state) {
         DecomposerBlockEntity be = state.animatable();
-        return be.powered ? state.setAndContinue(RAW_WORKING) : state.setAndContinue(RAW_IDLE);
+        BlockState blockState = be.getBlockState();
+        boolean working = blockState.hasProperty(DecomposerBlock.LIT) && blockState.getValue(DecomposerBlock.LIT);
+        return working ? state.setAndContinue(RAW_WORKING) : state.setAndContinue(RAW_IDLE);
     }
 
     @Override

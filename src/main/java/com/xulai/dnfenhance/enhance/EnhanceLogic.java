@@ -55,11 +55,9 @@ public final class EnhanceLogic {
     }
 
     public static boolean canDecompose(ItemStack stack) {
-        // 26.x 已移除 DiggerItem，改以 TOOL 数据组件判断工具（镐/斧/铲/锄等），对齐主工程允许分解工具
         return canEnhance(stack) || stack.has(DataComponents.TOOL);
     }
 
-    /** 机器为 2x2 底座，取自身及相邻伴随格的任意红石信号。 */
     public static boolean hasMachineSignal(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
         for (int dx = -1; dx <= 0; dx++) {
             for (int dz = -1; dz <= 0; dz++) {
